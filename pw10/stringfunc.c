@@ -1,16 +1,15 @@
 #include "stringfunc.h"
-#include <limits.h>
-#include <stddef.h>
 #include <stdio.h>
 
 static int is_number(char c) {
     return c <= '9' && c >= '0' ? 1 : 0;
 }
-
-static int is_space(char c) {
-    if (c == ' ' || c == '\t' || c == '\n' || c == '\r') return 1;
-    return 0;
-}
+/* Функция реализована согласно методичке.
+   Не используется в выбранных вариантах заданий. */
+// static int is_space(char c) {
+//     if (c == ' ' || c == '\t' || c == '\n' || c == '\r') return 1;
+//     return 0;
+// }
 
 // В последующих функциях для диапазонах используются 16ричные представления символов в KOI8-R
 static int is_letter(unsigned char c) {
@@ -45,16 +44,9 @@ static unsigned char to_upper(unsigned char c) {
     return c;
 }
 
-static int char_equal_ignore_case(unsigned char a, unsigned char b) {
-    return to_lower(a) == to_lower(b) ? 1 : 0;
-}
-
-int str_length(const unsigned char *str) {
+static int str_length(const unsigned char *str) {
     int counter = 0;
     while (*(str+counter) != '\0') {
-        if (counter == INT_MAX) { // проверка на переполнение
-            return -1;
-        }
         counter++;
     }
     return counter;
@@ -84,25 +76,23 @@ static void str_copy(unsigned char *dest, const unsigned char *src) {
     *(dest + pointer) = '\0';
 }
 
-static void str_concat(unsigned char *dest, const unsigned char *src) {
-    int start_point = str_length(dest);
-    str_copy(dest+start_point, src);
-}
-
-static const unsigned char *str_find_char(const unsigned char *str, unsigned char c) {
-    int l = str_length(str);
-    for (int i = 0; i <= l; i++) {
-        if (*(str + i) == c) {
-            return str+i;
-        }
-    }
-    return NULL;
-}
+/* Функция реализована согласно методичке.
+   Не используется в выбранных вариантах заданий. */
+// static const unsigned char *str_find_char(const unsigned char *str, unsigned char c) {
+//     int l = str_length(str);
+//     for (int i = 0; i <= l; i++) {
+//         if (*(str + i) == c) {
+//             return str+i;
+//         }
+//     }
+//     return NULL;
+// }
 
 static void count_character(unsigned long *frequency, unsigned char c) {
     *(frequency+c) += 1;
 }
 
+/*Block 1: every sim frequency*/
 int char_frequency(void) {
     unsigned long frequency[256] = {0};
     int temp;
@@ -110,7 +100,7 @@ int char_frequency(void) {
     while ((temp=getchar()) != EOF) {
         count_character(frequency, (unsigned char) temp);
     }
-
+    /* Порядок вывода: по возрастанию числового кода символа. */
     for (int i = 0; i < 256; i++) {
         if (*(frequency + i) != 0) {
             if (i == 0x09) { // HEX of \t
@@ -135,6 +125,7 @@ int char_frequency(void) {
     return 0;
 }
 
+/*Block 2, task 7: append exclamation after non‑empty strings.*/
 int append_exclamation(void) {
     int line_not_empty = 0;
     int c;
@@ -160,5 +151,51 @@ int append_exclamation(void) {
         putchar('!');
     }
 
+    return 0;
+}
+
+/*Block 3, task 3: find longest basic word*/
+int longest_basic_word(void) {
+    int temp_ch;
+    unsigned char longest_word[61] = "";
+    
+    while ((temp_ch = getchar()) != EOF) {
+        unsigned char word[61];
+        int sim_counter = 0;
+        while (temp_ch != EOF && (is_letter(temp_ch) || is_number(temp_ch))) {
+            word[sim_counter] = temp_ch;
+            temp_ch = getchar();
+            sim_counter++;
+        }
+        word[sim_counter] = '\0';
+        if (word[0] == '\0') continue;
+        if (str_length(longest_word) < str_length(word)) {
+            str_copy(longest_word, word);
+        }
+    }
+
+    if (ferror(stdin)) {
+        return 1;
+    }
+
+    int longest_len = str_length(longest_word);
+    for (int i = 0; i < longest_len; i++) {
+        putchar(longest_word[i]);
+    }
+    putchar('\n');
+
+    return 0;
+}
+
+/*Block 4, task 5: Invert every letter's case*/
+int invert_case(void) {
+    int ch;
+    while ((ch = getchar()) != EOF) {
+        if (is_lower(ch)) putchar(to_upper(ch));
+        else if (is_upper(ch)) putchar(to_lower(ch));
+        else putchar(ch);
+    }
+
+    if (ferror(stdin)) return 1;
     return 0;
 }
